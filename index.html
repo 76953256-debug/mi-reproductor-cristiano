@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Iglesia Segunda Jerusalén - David Isaac</title>
+    <style>
+        :root {
+            --accent: #00d2ff;
+            --glass: rgba(0, 0, 0, 0.85);
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', sans-serif;
+            background-image: url('https://raw.githubusercontent.com/76953256-debug/mi-musica-cristiana/refs/heads/main/image_ee32a0.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: #000;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+
+        .glass-player {
+            position: relative;
+            z-index: 10;
+            margin: 10px;
+            padding: 20px;
+            width: calc(100% - 40px);
+            max-width: 400px;
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #fff;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+        }
+
+        .church-title {
+            font-size: 18px;
+            letter-spacing: 3px;
+            color: #fff;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            font-weight: bold;
+            animation: neonPulse 2s infinite alternate;
+        }
+
+        @keyframes neonPulse {
+            0% { text-shadow: 0 0 5px #fff, 0 0 15px var(--accent), 0 0 30px var(--accent); }
+            100% { text-shadow: 0 0 2px #fff, 0 0 10px var(--accent), 0 0 20px var(--accent); color: var(--accent); }
+        }
+
+        .author-tag {
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            letter-spacing: 1px;
+            margin-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 10px;
+            font-style: italic;
+        }
+
+        .author-name {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .time-display {
+            font-size: 40px;
+            font-weight: bold;
+            margin: 5px 0;
+            color: var(--accent);
+            font-family: monospace;
+            text-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+        }
+
+        .playlist-wrapper {
+            flex-grow: 1;
+            overflow-y: auto;
+            margin: 15px 0;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            text-align: left;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .playlist-wrapper::-webkit-scrollbar { width: 4px; }
+        .playlist-wrapper::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
+
+        .playlist-item {
+            padding: 12px 15px;
+            font-size: 13px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            cursor: pointer;
+            transition: 0.2s;
+            color: #aaa;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .playlist-item.active {
+            background: rgba(0, 210, 255, 0.1);
+            color: var(--accent);
+            font-weight: bold;
+            border-left: 3px solid var(--accent);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            background: none;
+            border: 1px solid white;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-play { background: var(--accent); color: black; border: none; font-weight: bold; }
+        
+        input[type="range"] { width: 100%; accent-color: var(--accent); margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+<div class="overlay"></div>
+
+<div class="glass-player">
+    <div class="church-title">Segunda Jerusalén</div>
+    <div id="current-track-name" style="font-size: 11px; opacity: 0.7; margin: 5px 0;">Reproductor en línea</div>
+    
+    <div class="time-display" id="time-txt">00:00</div>
+    
+    <input type="range" id="seek-bar" value="0">
+
+    <div class="controls">
+        <button class="btn btn-play" id="play-btn">PLAY</button>
+        <button class="btn" id="pause-btn">PAUSE</button>
+    </div>
+
+    <div class="playlist-wrapper" id="playlist">
+        <div class="playlist-item active" data-src="https://raw.githubusercontent.com/76953256-debug/mi-musica-cristiana/refs/heads/main/Virtuosa%20(Canci%C3%B3n%20D%C3%ADa%20de%20las%20Madres)%20-%20Samuel%20Adrian.mp3">01. Samuel Adrián - Virtuosa</div>
+        <div class="playlist-item" data-src="https://raw.githubusercontent.com/76953256-debug/mi-musica-cristiana/refs/heads/main/Quedate%20-%20Jahziel%20Music%20I.P.M.S.J%20(Video%20Oficial).mp3">02. Jahziel Music - Quédate</div>
+        <div class="playlist-item" data-src="">03. Pista 3</div>
+        <div class="playlist-item" data-src="">04. Pista 4</div>
+        <div class="playlist-item" data-src="">05. Pista 5</div>
+        <div class="playlist-item" data-src="">06. Pista 6</div>
+        <div class="playlist-item" data-src="">07. Pista 7</div>
+        <div class="playlist-item" data-src="">08. Pista 8</div>
+        <div class="playlist-item" data-src="">09. Pista 9</div>
+        <div class="playlist-item" data-src="">10. Pista 10</div>
+        <div class="playlist-item" data-src="">11. Pista 11</div>
+        <div class="playlist-item" data-src="">12. Pista 12</div>
+        <div class="playlist-item" data-src="">13. Pista 13</div>
+        <div class="playlist-item" data-src="">14. Pista 14</div>
+        <div class="playlist-item" data-src="">15. Pista 15</div>
+    </div>
+
+    <div class="author-tag">
+        Página diseñada por <span class="author-name">David Isaac</span>
+    </div>
+</div>
+
+<audio id="audio-player" crossorigin="anonymous"></audio>
+
+<script>
+    const audio = document.getElementById('audio-player');
+    const playBtn = document.getElementById('play-btn');
+    const pauseBtn = document.getElementById('pause-btn');
+    const seekBar = document.getElementById('seek-bar');
+    const timeTxt = document.getElementById('time-txt');
+    const currentTrackName = document.getElementById('current-track-name');
+    const playlistItems = document.querySelectorAll('.playlist-item');
+
+    function loadSong(item) {
+        if(!item.dataset.src) return;
+        playlistItems.forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        audio.src = item.dataset.src;
+        currentTrackName.innerText = item.innerText;
+        audio.play().catch(e => console.log("Se requiere interacción del usuario para reproducir"));
+    }
+
+    playlistItems.forEach(item => {
+        item.addEventListener('click', () => loadSong(item));
+    });
+
+    playBtn.onclick = () => {
+        if (!audio.src) loadSong(document.querySelector('.playlist-item.active'));
+        else audio.play();
+    };
+
+    pauseBtn.onclick = () => audio.pause();
+
+    audio.ontimeupdate = () => {
+        const mins = Math.floor(audio.currentTime / 60);
+        const secs = Math.floor(audio.currentTime % 60);
+        timeTxt.innerText = `${mins}:${secs.toString().padStart(2,'0')}`;
+        seekBar.value = (audio.currentTime / audio.duration) * 100 || 0;
+    };
+
+    seekBar.oninput = () => {
+        audio.currentTime = (seekBar.value * audio.duration) / 100;
+    };
+
+    audio.onended = () => {
+        let current = document.querySelector('.playlist-item.active');
+        let next = current.nextElementSibling || playlistItems[0];
+        if(next.dataset.src) loadSong(next);
+    };
+</script>
+</body>
+</html>
